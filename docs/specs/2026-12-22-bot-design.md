@@ -296,6 +296,8 @@ A quality check uses the real model on the Mac. It has 40 messages with the corr
 
 ## 8. Order of work
 
+The [roadmap](../vision.md#roadmap-bot) replaces the order of phases 2 to 4. The checks in this section stay valid.
+
 Each phase gives a bot that the owner can use.
 
 1. **Telegram, chat, and jobs.** First check the tool selection of the model. Then build chat, reminders, check-in, status, and the start after a reboot. Check: 3 days without a missed reminder.

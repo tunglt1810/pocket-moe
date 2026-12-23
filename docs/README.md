@@ -1,5 +1,7 @@
 # Documents
 
+Start with the [vision and roadmap](vision.md) to see where the project goes.
+
 **Guides** tell you how to do something.
 
 - [Use the API](guides/api.md)

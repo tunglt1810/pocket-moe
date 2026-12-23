@@ -1,6 +1,6 @@
 # pocket-moe
 
-pocket-moe turns a Galaxy Z Fold 3 into a private AI server. The phone runs Qwen4-35B-A3B by itself, at 5 to 9 tokens per second.
+pocket-moe turns a phone that you no longer use into a private AI assistant. Today it supports one phone, the Galaxy Z Fold 3, which runs Qwen4-35B-A3B by itself at 5 to 9 tokens per second.
 
 You get:
 
@@ -8,13 +8,13 @@ You get:
 - a chat page
 - a personal bot with reminders, check-ins, and notes, in the browser or in Telegram
 
-I started it because the inner screen of my phone broke and a repair costs too much. It is a personal project, and I have only run it on that one phone, an `SM-F926B`.
+I started it because the inner screen of my phone broke and a repair costs too much. It is a personal project, and I have only run it on that one phone, an `SM-F926B`. The goal is that you can choose a model that fits your own phone. The [vision and roadmap](docs/vision.md) show how to get there.
 
 ## How it works
 
 The model file is 22.8 GB, and the phone has 12 GB of memory. That works because the model is a mixture of experts (MoE): it has 10,240 small parts, and each token needs only 320 of them. The shared parts stay in memory. The experts come from flash when a token needs them, and the ones used most stay in a cache.
 
-The engine is written in Rust for this one model and this one phone. It doesn't use llama.cpp, and the phone needs no Python or Linux chroot.
+The engine is written in Rust and runs only this model for now. It doesn't use llama.cpp, and the phone needs no Python or Linux chroot.
 
 ## Speed
 
