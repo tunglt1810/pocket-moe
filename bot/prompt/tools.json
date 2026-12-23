@@ -1,0 +1,9 @@
+[
+ {"type":"function","function":{"name":"create_job","description":"Do something later or again and again: a reminder, a question to the owner, a report, or a watch on a web page.","parameters":{"type":"object","properties":{
+  "kind":{"type":"string","enum":["remind","checkin","report","watch"],"description":"remind: send a text. checkin: ask the owner a question and keep the answer. report: collect email, weather, news or calendar and write a summary. watch: tell the owner when a web page changes."},
+  "schedule":{"type":"string","description":"One of these forms: `in 45m`, `in 2h`, `once 2026-01-31 18:00`, `daily 07:00`, `weekly sun 09:00`, `weekly mon,fri 18:00`, `weekdays 08:15`, `every 30m`, `every 2h`. Use 24-hour time."},
+  "text":{"type":"string","description":"The text of the reminder, the question, the subject of the report, or the address of the page"}},"required":["kind","schedule","text"]}}},
+ {"type":"function","function":{"name":"web_search","description":"Search the web. Use it for news, prices, and facts that change or that you do not know.","parameters":{"type":"object","properties":{"query":{"type":"string"}},"required":["query"]}}},
+ {"type":"function","function":{"name":"check_mail","description":"Read the new email of the owner now and send a summary.","parameters":{"type":"object","properties":{}}}},
+ {"type":"function","function":{"name":"save_note","description":"Keep a fact or a wish of the owner for later conversations.","parameters":{"type":"object","properties":{"text":{"type":"string"}},"required":["text"]}}}
+]

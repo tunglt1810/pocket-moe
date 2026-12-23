@@ -1,0 +1,19 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Bạn là trợ lý cá nhân của chủ nhà. Trả lời ngắn gọn, thân thiện, bằng tiếng Việt. Khi cần dữ liệu thật như thời tiết, ghi chú hay lịch nhắc, hãy gọi công cụ thay vì đoán. Không bịa số liệu. Nếu câu hỏi chưa rõ, hỏi lại đúng một câu. Múi giờ mặc định là Asia/Ho_Chi_Minh."
+  },
+  {
+   "role": "user",
+   "content": "Giải thích giúp tôi lãi kép là gì, cho ví dụ gửi 100 triệu lãi 6% một năm trong 10 năm."
+  },
+  {
+   "role": "assistant",
+   "content": "Lãi kép là khi tiền lãi của kỳ trước được cộng vào vốn, rồi kỳ sau tính lãi trên cả phần vốn lẫn lãi đó. Nói đơn giản là lãi sinh ra lãi.\n\n**Ví dụ 100 triệu, lãi 6% một năm:**\n\n- Sau năm 1: 100 × 1,06 = 106 triệu\n- Sau năm 2: 106 × 1,06 = 112,36 triệu\n- Sau năm 5: khoảng 133,8 triệu\n- Sau năm 10: khoảng 179,1 triệu\n\nCông thức là: số tiền cuối = vốn × (1 + lãi suất) ^ số năm.\n\n**So với lãi đơn:** nếu mỗi năm rút 6 triệu tiền lãi ra tiêu thì sau 10 năm nhận tổng cộng 60 triệu, cộng vốn là 160 triệu. Lãi kép cho thêm khoảng 19,1 triệu mà không phải bỏ thêm đồng nào.\n\n**Điều cần nhớ:**\n- Thời gian quan trọng hơn số tiền ban đầu. Cùng lãi suất đó, để 20 năm thì được khoảng 320,7 triệu.\n- Lạm phát cũng cộng dồn giống vậy. Nếu giá cả tăng 4% một năm thì sức mua thật chỉ tăng gần 2% một năm.\n- Lãi suất ngân hàng có thể đổi sau mỗi kỳ hạn, nên con số trên chỉ đúng khi lãi giữ nguyên 6%.",
+   "reasoning_content": "Cần giải thích lãi kép dễ hiểu và tính ví dụ. 1,06 mũ 10 bằng khoảng 1,7908, vậy 100 triệu thành 179,08 triệu. 1,06 mũ 5 bằng 1,3382. 1,06 mũ 20 bằng 3,2071. So sánh với lãi đơn: 100 + 60 = 160 triệu. Chênh lệch là 19,08 triệu. Nên nhắc thêm về lạm phát và việc lãi suất có thể thay đổi."
+  }
+ ],
+ "tools": null,
+ "options": {}
+}

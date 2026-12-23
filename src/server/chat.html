@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<link rel="icon" href="data:,">
+<title>pocket-moe</title>
+<style>
+/*style*/</style>
+</head>
+<body>
+<header>
+  <h1>pocket-moe</h1>
+  <label class="switch"><input type="checkbox" id="thinking"> Thinking</label>
+  <button type="button" id="new">New chat</button>
+</header>
+<main>
+  <div id="list"></div>
+  <p id="status"><span id="note" role="status"></span> <span id="time" aria-hidden="true"></span></p>
+</main>
+<form id="form">
+  <label for="input" class="hidden">Message</label>
+  <textarea id="input" rows="1" placeholder="Message"></textarea>
+  <button class="main" id="send">Send</button>
+  <button type="button" id="stop" hidden>Stop</button>
+</form>
+<dialog id="ask" aria-labelledby="ask-label">
+  <form method="dialog">
+    <label for="key" id="ask-label">This server needs its API key.</label>
+    <input type="password" id="key" autocomplete="current-password">
+    <button class="main" value="save">Continue</button>
+  </form>
+</dialog>
+<script>
+/*markdown*/
+const $ = (id) => document.getElementById(id);
+const main = document.querySelector('main');
+let chat = JSON.parse(localStorage.chat ?? '[]');
+let abort = null;
+
+$('thinking').checked = localStorage.thinking === 'true';
+$('thinking').onchange = () => { localStorage.thinking = $('thinking').checked; };
+
+function show(message) {
+  const item = document.createElement('article');
+  item.className = message.role;
+  const details = document.createElement('details');
+  const summary = document.createElement('summary');
+  summary.textContent = 'Thinking';
+  const thoughts = document.createElement('div');
+  const text = document.createElement('div');
+  thoughts.className = text.className = 'text';
+  details.append(summary, thoughts);
+  item.append(details, text);
+  $('list').append(item);
+  const update = () => {
+    const atEnd = main.scrollHeight - main.scrollTop - main.clientHeight < 80;
+    details.hidden = !message.reasoning_content;
+    thoughts.textContent = message.reasoning_content ?? '';
+    if (message.role === 'user') text.textContent = message.content;
+    else text.replaceChildren(markdown(message.content));
+    if (atEnd) main.scrollTop = main.scrollHeight;
+  };
+  update();
+  return { item, update };
+}
+
+function status(text, error = false) {
+  $('note').textContent = text;
+  $('status').classList.toggle('error', error);
+}
+
+function busy(on) {
+  $('send').hidden = on;
+  $('stop').hidden = !on;
+  $('new').disabled = on;
+}
+
+function askKey() {
+  return new Promise((done) => {
+    $('ask').returnValue = '';
+    $('ask').onclose = () => {
+      if ($('ask').returnValue === 'save') localStorage.key = $('key').value;
+      done($('ask').returnValue === 'save');
+    };
+    $('ask').showModal();
+  });
+}
+
+async function request(messages) {
+  while (true) {
+    const response = await fetch('/v1/chat/completions', {
+      method: 'POST',
+      signal: abort.signal,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${localStorage.key ?? ''}` },
+      body: JSON.stringify({
+        messages, stream: true, chat_template_kwargs: { enable_thinking: $('thinking').checked },
+      }),
+    });
+    if (response.status === 401 && await askKey()) continue;
+    if (!response.ok) throw new Error((await response.json()).error.message);
+    return response;
+  }
+}
+
+async function* events(response) {
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let held = '';
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) throw new Error('The connection closed before the reply was complete.');
+    const blocks = (held + value).split('\n\n');
+    held = blocks.pop();
+    for (const block of blocks) {
+      if (block === 'data: [DONE]') return;
+      if (!block.startsWith('data: ')) continue;
+      const event = JSON.parse(block.slice(6));
+      if (event.error) throw new Error(event.error.message);
+      yield event.choices[0];
+    }
+  }
+}
+
+$('form').onsubmit = async (event) => {
+  event.preventDefault();
+  const question = $('input').value.trim();
+  if (!question || abort) return;
+  const user = { role: 'user', content: question };
+  const reply = { role: 'assistant', content: '', reasoning_content: '' };
+  const views = [show(user), show(reply)];
+  main.scrollTop = main.scrollHeight;
+  $('input').value = '';
+  abort = new AbortController();
+  busy(true);
+  status('Reading…');
+  const start = Date.now();
+  const timer = setInterval(() => { $('time').textContent = `${Math.round((Date.now() - start) / 1000)} s`; }, 1000);
+  const reading = () => { clearInterval(timer); $('time').textContent = ''; };
+  try {
+    for await (const { delta, finish_reason } of events(await request([...chat, user]))) {
+      if (delta.content || delta.reasoning_content) reading();
+      reply.content += delta.content ?? '';
+      reply.reasoning_content += delta.reasoning_content ?? '';
+      views[1].update();
+      if (reply.content || reply.reasoning_content) status(finish_reason === 'length' ? 'The reply reached the length limit.' : '');
+    }
+  } catch (error) {
+    const stopped = error.name === 'AbortError';
+    status(stopped ? 'Stopped.' : error.message, !stopped);
+  }
+  reading();
+  if (reply.content) {
+    chat.push(user, reply);
+    localStorage.chat = JSON.stringify(chat);
+  } else {
+    views.forEach((view) => view.item.remove());
+    $('input').value ||= question;
+  }
+  abort = null;
+  busy(false);
+  $('input').focus();
+};
+
+$('input').onkeydown = (event) => {
+  // A touch keyboard has no Shift+Enter, so Enter must make a new line there.
+  if (event.key !== 'Enter' || event.shiftKey || matchMedia('(pointer: coarse)').matches) return;
+  // Safari reports the Enter that ends a composition only with key code 229.
+  if (event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  $('form').requestSubmit();
+};
+
+$('stop').onclick = () => abort?.abort();
+$('new').onclick = () => {
+  chat = [];
+  localStorage.removeItem('chat');
+  $('list').replaceChildren();
+  status('');
+  $('input').focus();
+};
+
+chat.forEach(show);
+main.scrollTop = main.scrollHeight;
+</script>
+</body>
+</html>

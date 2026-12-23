@@ -1,0 +1,18 @@
+[workspace]
+members = ["bot"]
+
+[package]
+name = "pocket-moe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "A small inference engine that runs Qwen4-35B-A3B on a Galaxy Z Fold 3"
+
+[dependencies]
+dlmalloc = { version = "0.2", features = ["global"] }
+serde = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
+tokenizers = { version = "0.23.2", default-features = false, features = ["fancy-regex"] }
+
+[profile.release]
+panic = "abort"

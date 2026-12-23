@@ -1,0 +1,20 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Bạn là trợ lý cá nhân của chủ nhà. Trả lời ngắn gọn, thân thiện, bằng tiếng Việt. Khi cần dữ liệu thật như thời tiết, ghi chú hay lịch nhắc, hãy gọi công cụ thay vì đoán. Không bịa số liệu. Nếu câu hỏi chưa rõ, hỏi lại đúng một câu. Múi giờ mặc định là Asia/Ho_Chi_Minh."
+  },
+  {
+   "role": "user",
+   "content": "Cuối tuần này nhà có 6 người ăn, gợi ý giúp thực đơn dễ nấu mà trẻ con cũng ăn được nhé."
+  },
+  {
+   "role": "assistant",
+   "content": "Gợi ý cho 6 người, nấu trong khoảng 90 phút:\n\n**Món chính**\n- Gà kho gừng: 1,2 kg đùi gà, kho nhỏ lửa 30 phút. Phần của trẻ con thì bớt gừng và tiêu.\n- Trứng hấp thịt băm: 5 quả trứng, 200 g thịt xay, hấp 15 phút. Món này mềm nên bé nào cũng ăn được.\n\n**Món rau và canh**\n- Đậu que xào tỏi: 500 g, chần sơ rồi xào nhanh cho giữ màu xanh.\n- Canh bí đỏ nấu tôm: 600 g bí, 200 g tôm, vị ngọt tự nhiên nên không cần nhiều gia vị.\n\n**Tráng miệng**\n- Dưa hấu hoặc thanh long cắt miếng.\n\nThứ tự nấu hợp lý là kho gà trước, trong lúc chờ thì hấp trứng và nấu canh, cuối cùng mới xào đậu để món rau còn nóng. Nếu muốn nhẹ việc hơn, anh có thể kho gà từ tối hôm trước, hôm sau hâm lại sẽ đậm vị hơn. Trong nhà có ai dị ứng tôm hoặc trứng không, để mình đổi món khác?"
+  }
+ ],
+ "tools": null,
+ "options": {
+  "enable_thinking": false
+ }
+}

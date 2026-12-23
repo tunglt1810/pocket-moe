@@ -1,0 +1,122 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "You are a personal assistant that runs on a phone at home. Give short and direct answers. Use a tool when the answer needs live data. If you are not sure, say so."
+  },
+  {
+   "role": "user",
+   "content": "What did I write about the router password reset?"
+  },
+  {
+   "role": "assistant",
+   "content": "",
+   "tool_calls": [
+    {
+     "id": "n1",
+     "type": "function",
+     "function": {
+      "name": "search_notes",
+      "arguments": {
+       "query": "router password reset"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "tool_call_id": "n1",
+   "content": "[{\"date\": \"2026-08-14\", \"title\": \"Home network\", \"text\": \"Reset: hold the WPS button 12 s until the light turns orange. Admin page is 192.168.50.1. After reset, set DNS to 1.1.1.1 again and re-add the printer (static 192.168.50.20). Guest network was off on purpose.\"}]"
+  },
+  {
+   "role": "assistant",
+   "content": "Your note from 14 August 2026, \"Home network\", says this:\n\n1. Hold the WPS button for 12 seconds, until the light turns orange.\n2. Open the admin page at `192.168.50.1`.\n3. Set DNS to `1.1.1.1` again.\n4. Add the printer again with the static address `192.168.50.20`.\n\nYou also wrote that the guest network was off on purpose, so leave it off after the reset. The note does not contain the password itself.",
+   "reasoning_content": "The search returned one note that answers the question. I should summarize the steps in order. The note does not include the actual password, so I should say that clearly instead of guessing."
+  }
+ ],
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Current weather in a city",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "add_reminder",
+    "description": "Save a reminder",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "time": {
+       "type": "string",
+       "description": "ISO 8601 time"
+      }
+     },
+     "required": [
+      "text",
+      "time"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "search_notes",
+    "description": "Search the personal notes of the user",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "send_message",
+    "description": "Send a message to a contact",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "contact": {
+       "type": "string"
+      },
+      "text": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "contact",
+      "text"
+     ]
+    }
+   }
+  }
+ ],
+ "options": {}
+}

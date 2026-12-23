@@ -1,0 +1,13 @@
+[package]
+name = "pocket-bot"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+description = "A personal Telegram bot that uses the pocket-moe engine"
+
+[dependencies]
+rustls = { version = "0.23", default-features = false, features = ["std", "tls12"] }
+rustls-graviola = "0.3"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+ureq = { version = "3", default-features = false, features = ["gzip", "rustls-no-provider", "rustls-webpki-roots"] }

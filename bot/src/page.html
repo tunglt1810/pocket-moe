@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; img-src data:">
+<link rel="icon" href="data:,">
+<title>pocket-bot</title>
+<style>
+/*style*/
+  header { gap: .5rem; white-space: nowrap; }
+  header button { padding: 0 .75rem; }
+  time { display: block; color: var(--quiet); font-size: .8rem; }
+  .buttons { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+  .answer { flex-wrap: wrap; padding: .5rem 0 0; }
+  .answer label { flex-basis: 100%; }
+  .answer input { flex: 1; min-width: 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>pocket-bot</h1>
+  <button type="button" data-send="/jobs">Jobs</button>
+  <button type="button" data-send="/notes">Notes</button>
+  <button type="button" data-send="/new">New chat</button>
+</header>
+<main>
+  <div id="list"></div>
+  <p id="status"><span id="note" role="status"></span> <span id="time" aria-hidden="true"></span></p>
+</main>
+<form id="form">
+  <label for="input" class="hidden">Message</label>
+  <textarea id="input" rows="1" maxlength="8000" placeholder="Message, or /help"></textarea>
+  <button class="main" id="send">Send</button>
+  <button type="button" id="stop" hidden>Stop</button>
+</form>
+<script>
+/*markdown*/
+const $ = (id) => document.getElementById(id);
+const main = document.querySelector('main');
+const items = new Map();
+const draft = document.createElement('article');
+draft.className = 'text';
+let version = 0;
+let busy = false;
+let start = 0;
+
+const make = (parent, name, values = {}) => parent.appendChild(Object.assign(document.createElement(name), values));
+
+function note(text, error = false) {
+  $('note').textContent = text;
+  $('status').classList.toggle('error', error);
+}
+
+async function post(path, body) {
+  const response = await fetch(path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+  });
+  const answer = await response.json();
+  if (!response.ok) throw new Error(answer.error.message);
+  return answer;
+}
+
+/** Sends an action of the owner, and shows an error. */
+async function act(path, body) {
+  try {
+    await post(path, body);
+    // Do not remove "Working…".
+    if ($('status').classList.contains('error')) note('');
+    return true;
+  } catch (error) {
+    note(`This did not work: ${error.message}`, true);
+    return false;
+  }
+}
+
+function article(message) {
+  const item = document.createElement('article');
+  const text = make(item, 'div', { className: 'text' });
+  if (message.mine) {
+    item.className = 'user';
+    text.textContent = message.text;
+  } else {
+    text.append(markdown(message.text));
+  }
+  if (message.buttons.length) {
+    const buttons = make(item, 'div');
+    for (const row of message.buttons) {
+      const line = make(buttons, 'div', { className: 'buttons' });
+      for (const [name, data] of row) {
+        make(line, 'button', { type: 'button', textContent: name }).onclick = async () => {
+          buttons.inert = true;
+          if (!await act('/press', { id: message.id, data })) buttons.inert = false;
+        };
+      }
+    }
+  }
+  if (message.question) {
+    const form = make(item, 'form', { className: 'answer' });
+    const id = `answer-${message.id}`;
+    make(form, 'label', { htmlFor: id, textContent: 'Your answer' });
+    const input = make(form, 'input', { id, required: true, autocomplete: 'off' });
+    make(form, 'button', { textContent: 'Save' });
+    form.onsubmit = (event) => {
+      event.preventDefault();
+      act('/answer', { id: message.id, text: input.value });
+    };
+  }
+  const time = new Date(message.time * 1000);
+  const today = time.toDateString() === new Date().toDateString();
+  const style = today ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' };
+  make(item, 'time', { dateTime: time.toISOString(), textContent: time.toLocaleString([], style) });
+  return item;
+}
+
+function show(state) {
+  const atEnd = main.scrollHeight - main.scrollTop - main.clientHeight < 80;
+  version = state.version;
+  for (const [id, item] of items) {
+    if (id >= state.first) continue;
+    item.remove();
+    items.delete(id);
+  }
+  for (const message of state.messages) {
+    const item = article(message);
+    if (items.has(message.id)) items.get(message.id).replaceWith(item);
+    else $('list').append(item);
+    items.set(message.id, item);
+  }
+  draft.replaceChildren(markdown(state.draft));
+  if (state.draft) $('list').append(draft);
+  else draft.remove();
+  const working = state.busy !== null && !state.draft;
+  if (state.busy !== null) start = Date.now() - state.busy * 1000;
+  if (busy !== working) note(working ? 'Working…' : '');
+  busy = working;
+  showTime();
+  $('send').hidden = state.busy !== null;
+  $('stop').hidden = state.busy === null;
+  if (atEnd) main.scrollTop = main.scrollHeight;
+}
+
+function showTime() {
+  $('time').textContent = busy ? `${Math.max(0, Math.round((Date.now() - start) / 1000))} s` : '';
+}
+setInterval(showTime, 1000);
+
+async function watch() {
+  let lost = false;
+  while (true) {
+    try {
+      const state = await post('/state', { after: version });
+      if (lost) note('');
+      lost = false;
+      show(state);
+    } catch {
+      if (!lost) note('No connection to the phone. I try again.', true);
+      lost = true;
+      await new Promise((done) => setTimeout(done, 3000));
+    }
+  }
+}
+
+$('form').onsubmit = async (event) => {
+  event.preventDefault();
+  const text = $('input').value.trim();
+  if (!text) return;
+  $('input').value = '';
+  main.scrollTop = main.scrollHeight;
+  if (!await act('/send', { text })) $('input').value ||= text;
+  $('input').focus();
+};
+
+$('input').onkeydown = (event) => {
+  // A touch keyboard has no Shift+Enter, so Enter must make a new line there.
+  if (event.key !== 'Enter' || event.shiftKey || matchMedia('(pointer: coarse)').matches) return;
+  // Safari reports the Enter that ends a composition only with key code 229.
+  if (event.isComposing || event.keyCode === 229) return;
+  event.preventDefault();
+  $('form').requestSubmit();
+};
+
+$('stop').onclick = () => act('/stop', {});
+document.querySelectorAll('[data-send]').forEach((button) => {
+  button.onclick = () => act('/send', { text: button.dataset.send });
+});
+watch();
+</script>
+</body>
+</html>

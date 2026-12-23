@@ -1,0 +1,118 @@
+{
+ "messages": [
+  {
+   "role": "system",
+   "content": "Bạn là trợ lý cá nhân của chủ nhà. Trả lời ngắn gọn, thân thiện, bằng tiếng Việt. Khi cần dữ liệu thật như thời tiết, ghi chú hay lịch nhắc, hãy gọi công cụ thay vì đoán. Không bịa số liệu. Nếu câu hỏi chưa rõ, hỏi lại đúng một câu. Múi giờ mặc định là Asia/Ho_Chi_Minh."
+  },
+  {
+   "role": "user",
+   "content": "Chào bạn"
+  },
+  {
+   "role": "assistant",
+   "content": "Chào bạn, hôm nay mình giúp gì được?"
+  },
+  {
+   "role": "user",
+   "content": "Tôi muốn bắt đầu chạy bộ mà lâu rồi không vận động"
+  },
+  {
+   "role": "assistant",
+   "content": "Hay đó! Bạn nên bắt đầu bằng đi bộ xen kẽ chạy chậm. Bạn bao nhiêu tuổi và có đau khớp gối hay bệnh tim không?"
+  },
+  {
+   "role": "user",
+   "content": "35 tuổi, không bệnh gì, một tuần rảnh 3 buổi. Lên giúp tôi lịch 4 tuần đi"
+  },
+  {
+   "role": "assistant",
+   "content": "Lịch 4 tuần, mỗi tuần 3 buổi, cách nhau ít nhất một ngày nghỉ:\n\n**Tuần 1:** Khởi động đi bộ 5 phút. Chạy chậm 1 phút, đi bộ 2 phút, lặp lại 7 lần. Tổng khoảng 26 phút.\n\n**Tuần 2:** Khởi động 5 phút. Chạy chậm 2 phút, đi bộ 2 phút, lặp lại 6 lần. Tổng khoảng 29 phút.\n\n**Tuần 3:** Khởi động 5 phút. Chạy chậm 4 phút, đi bộ 2 phút, lặp lại 4 lần. Tổng khoảng 29 phút.\n\n**Tuần 4:** Khởi động 5 phút. Chạy chậm 7 phút, đi bộ 2 phút, lặp lại 3 lần. Tổng khoảng 32 phút.\n\nVài lưu ý:\n- Chạy ở tốc độ mà bạn vẫn nói được cả câu. Nếu thở dốc thì chậm lại.\n- Nếu tuần nào thấy quá sức, lặp lại tuần đó rồi mới tăng tiếp.\n- Đau cơ nhẹ là bình thường, nhưng đau nhói ở gối hoặc cổ chân thì nên nghỉ vài ngày.\n- Đầu tư một đôi giày chạy vừa chân quan trọng hơn quần áo.\n\nBạn muốn chạy buổi sáng hay buổi tối? Mình đặt lời nhắc cho cả ba buổi trong tuần."
+  }
+ ],
+ "tools": [
+  {
+   "type": "function",
+   "function": {
+    "name": "get_weather",
+    "description": "Current weather in a city",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "city": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "city"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "add_reminder",
+    "description": "Save a reminder",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "text": {
+       "type": "string"
+      },
+      "time": {
+       "type": "string",
+       "description": "ISO 8601 time"
+      }
+     },
+     "required": [
+      "text",
+      "time"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "search_notes",
+    "description": "Search the personal notes of the user",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "query": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "query"
+     ]
+    }
+   }
+  },
+  {
+   "type": "function",
+   "function": {
+    "name": "send_message",
+    "description": "Send a message to a contact",
+    "parameters": {
+     "type": "object",
+     "properties": {
+      "contact": {
+       "type": "string"
+      },
+      "text": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "contact",
+      "text"
+     ]
+    }
+   }
+  }
+ ],
+ "options": {
+  "enable_thinking": false
+ }
+}
